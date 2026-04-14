@@ -1,5 +1,5 @@
 "use client";
-import ContactSection from "../components/ContactSection";
+import AppsSection from "../components/AppsSection";
 import HomeSection from "../components/HomeSection";
 import Navbar from "../components/Navbar";
 
@@ -8,7 +8,7 @@ export default function Page() {
     <main style={{ background: "#050505", minHeight: "100vh" }}>
       <Navbar />
       <HomeSection />
-      <ContactSection />
+      <AppsSection />
     </main>
   );
 }

@@ -32,8 +32,20 @@ export default function Navbar() {
     [isMobile]
   );
 
+  // Reset size when crossing mobile/desktop breakpoint to prevent ghost island
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth <= 768);
+    const check = () => {
+      const mobile = window.innerWidth <= 768;
+      setIsMobile((prev) => {
+        if (prev !== mobile) {
+          setWidth(280);
+          setHeight(62);
+          setIsSnapping(true);
+          setTimeout(() => setIsSnapping(false), 500);
+        }
+        return mobile;
+      });
+    };
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -170,12 +182,14 @@ export default function Navbar() {
           display: flex;
           align-items: flex-start;
           justify-content: center;
+          pointer-events: none;
         }
         .island-wrapper {
           position: relative;
           display: flex;
           align-items: flex-start;
           justify-content: center;
+          pointer-events: all;
         }
         .drag-handle {
           position: absolute;
@@ -246,30 +260,44 @@ export default function Navbar() {
           padding: 0 20px 0 24px;
           gap: 0;
         }
+
+        /* ── Camera: larger, ring border, red inner pupil ── */
         .island-camera {
-          width: 18px; height: 18px;
+          width: 12px; height: 12px;
           border-radius: 50%;
-          background: #1a1a1a;
-          border: 1px solid rgba(255,255,255,0.08);
+          background: #111;
+          border: 1.5px solid rgba(255,255,255,0.12);
           flex-shrink: 0;
           position: relative;
-          transition: background 0.4s;
+          transition: box-shadow 0.4s;
         }
         .island-camera::after {
           content: '';
           position: absolute;
           top: 50%; left: 50%;
           transform: translate(-50%, -50%);
-          width: 8px; height: 8px;
+          width: 5px; height: 5px;
           border-radius: 50%;
-          background: #2a2a2a;
-          transition: background 0.4s, box-shadow 0.4s;
-        }
-        .dynamic-island:hover .island-camera { background: #1e0e0e; }
-        .dynamic-island:hover .island-camera::after {
           background: ${ACCENT};
-          box-shadow: 0 0 6px ${ACCENT_GLOW}0.9), 0 0 12px ${ACCENT_GLOW}0.4);
+          box-shadow: 0 0 5px ${ACCENT_GLOW}0.7);
         }
+        .dynamic-island:hover .island-camera::after {
+          box-shadow: 0 0 8px ${ACCENT_GLOW}1), 0 0 14px ${ACCENT_GLOW}0.4);
+        }
+
+        /* ── Mic: smaller plain dot ── */
+        .island-mic {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: #252525;
+          border: 1px solid rgba(255,255,255,0.06);
+          flex-shrink: 0;
+          transition: background 0.4s;
+        }
+        .dynamic-island:hover .island-mic {
+          background: #2a2a2a;
+        }
+
         .island-content {
           flex: 1;
           display: flex;
@@ -292,18 +320,6 @@ export default function Navbar() {
           transition: color 0.3s;
         }
         .dynamic-island:hover .island-label { color: rgba(255,255,255,0.65); }
-        .island-mic {
-          width: 13px; height: 13px;
-          border-radius: 50%;
-          background: #1a1a1a;
-          border: 1px solid rgba(255,255,255,0.06);
-          flex-shrink: 0;
-          transition: background 0.4s, box-shadow 0.4s;
-        }
-        .dynamic-island:hover .island-mic {
-          background: #1c1c1c;
-          box-shadow: 0 0 4px rgba(255,255,255,0.08);
-        }
         .island-nav {
           display: flex;
           flex-direction: column;
